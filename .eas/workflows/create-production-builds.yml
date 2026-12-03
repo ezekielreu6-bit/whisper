@@ -1,12 +1,40 @@
 name: Create Production Builds
 
-jobs:
-  build_android:
-      type: build # This job type creates a production build for Android
-          params:
-                platform: android
-                  build_ios:
-                      type: build # This job type creates a production build for iOS
-                          params:
-                                platform: ios
-                                
+on:
+  push:
+      branches:
+            - main
+              workflow_dispatch:
+
+              jobs:
+                build_android:
+                    name: Build Android Production
+                        type: build
+                            params:
+                                  platform: android
+                                        profile: production
+                                              wait: true
+
+                                                build_ios:
+                                                    name: Build iOS Production
+                                                        type: build
+                                                            params:
+                                                                  platform: ios
+                                                                        profile: production
+                                                                              wait: true
+
+                                                                                submit_android:
+                                                                                    name: Submit Android to Play Store
+                                                                                        type: submit
+                                                                                            needs: [build_android]
+                                                                                                params:
+                                                                                                      platform: android
+                                                                                                            profile: production
+
+                                                                                                              submit_ios:
+                                                                                                                  name: Submit iOS to App Store
+                                                                                                                      type: submit
+                                                                                                                          needs: [build_ios]
+                                                                                                                              params:
+                                                                                                                                    platform: ios
+                                                                                                                                          profile: production
